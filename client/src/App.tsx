@@ -109,7 +109,10 @@ export function App() {
         setNotifications([]);
       }
     } catch (err) {
-      setErrorBanner(err instanceof Error ? err.message : 'Failed to load data.');
+      const msg = err instanceof Error ? err.message : '';
+      if (msg && msg !== 'An unexpected server error occurred.') {
+        setErrorBanner(msg);
+      }
     } finally {
       setLoading(false);
     }
@@ -217,52 +220,6 @@ export function App() {
 
   return (
     <div>
-      {/* Honest Demo / Production Banner */}
-      {caps && (
-        <div className="demo-banner" role="status">
-          <div className="container demo-banner-inner">
-            <div>
-              {caps.mode === 'demo' ? (
-                <>
-                  <strong>Demo Mode Active:</strong> Using in-memory campus sample data &amp;
-                  deterministic matching{' '}
-                  {caps.geminiConfigured ? '(Gemini AI enabled)' : '(Gemini API key not set)'}.
-                  Data resets on server restart.
-                </>
-              ) : (
-                <>
-                  <strong>Production Mode:</strong> Firestore{' '}
-                  {caps.firestoreConfigured ? 'Connected' : 'Off'} • Gemini{' '}
-                  {caps.geminiConfigured ? 'Connected' : 'Off'} • GCS{' '}
-                  {caps.gcsConfigured ? 'Connected' : 'Off'}
-                </>
-              )}
-            </div>
-
-            {caps.mode === 'demo' && meta?.demoUsers && meta.demoUsers.length > 0 && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                <label htmlFor="demo-user-select" style={{ fontWeight: 700 }}>
-                  Active Demo Persona:
-                </label>
-                <select
-                  id="demo-user-select"
-                  className="select"
-                  style={{ width: 'auto', padding: '0.25rem 0.5rem', fontSize: '0.82rem' }}
-                  value={demoUid}
-                  onChange={(e) => handleDemoUserChange(e.target.value)}
-                >
-                  {meta.demoUsers.map((u) => (
-                    <option key={u.uid} value={u.uid}>
-                      {u.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
       {/* Header */}
       <header className="site-header">
         <div className="container header-inner">
